@@ -218,6 +218,32 @@ export class UiSurfaceComponent implements AfterViewInit, OnChanges, OnDestroy {
   }
   keys(event: KeyboardEvent) {
     if (event.defaultPrevented) return;
+    const group = (event.target as HTMLElement).closest(".cl-picker-actions");
+    if (
+      this.kind !== "menu" &&
+      group &&
+      ["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)
+    ) {
+      const buttons = Array.from(
+        group.querySelectorAll<HTMLButtonElement>("button:not([disabled])"),
+      );
+      if (!buttons.length) return;
+      const index = buttons.indexOf(
+        document.activeElement as HTMLButtonElement,
+      );
+      const next =
+        event.key === "Home"
+          ? 0
+          : event.key === "End"
+            ? buttons.length - 1
+            : (index + (event.key === "ArrowLeft" ? -1 : 1) + buttons.length) %
+              buttons.length;
+      event.preventDefault();
+      event.stopPropagation();
+      buttons[next].focus();
+      if (group.getAttribute("role") === "tablist") buttons[next].click();
+      return;
+    }
     if (event.key === "Escape") {
       event.preventDefault();
       event.stopPropagation();

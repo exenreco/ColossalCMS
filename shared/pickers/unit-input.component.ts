@@ -74,9 +74,9 @@ export class UnitInputComponent {
       return { amount: this.value, unit: this.units[0] };
     const match = String(this.value ?? "")
       .trim()
-      .match(/^(-?\d+(?:\.\d+)?)(px|rem|em|%|vw|vh|ms|s)$/);
-    return match && this.units.includes(match[2])
-      ? { amount: Number(match[1]), unit: match[2] }
+      .match(/^(-?(?:\d+(?:\.\d+)?|\.\d+))(px|rem|em|%|vw|vh|ms|s)?$/);
+    return match && (!match[2] || this.units.includes(match[2]))
+      ? { amount: Number(match[1]), unit: match[2] || this.units[0] }
       : { amount: this.fallback, unit: this.units[0] };
   }
   get amount() {
@@ -101,7 +101,11 @@ export class UnitInputComponent {
   get step() {
     return this.kind === "time" && this.unit === "s" ? 0.05 : "any";
   }
-  changeAmount(value: number) {
+  changeAmount(value: number | string | null) {
+    if (value === null || value === "") {
+      if (this.allowAuto) this.valueChange.emit("auto");
+      return;
+    }
     const number = Number(value);
     if (!Number.isFinite(number)) return;
     this.emit(

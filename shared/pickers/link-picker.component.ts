@@ -2,11 +2,12 @@ import { Component } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { PickerBase } from "./picker-base";
 import { PickerPopoverComponent } from "./picker-popover.component";
+import { ColorWheelComponent } from "./color-wheel.component";
 
 @Component({
   selector: "cl-link-picker",
   standalone: true,
-  imports: [FormsModule, PickerPopoverComponent],
+  imports: [FormsModule, PickerPopoverComponent, ColorWheelComponent],
   template: `
     <cl-picker-popover label="Link" badge="↗">
       <div class="cl-picker-body">
@@ -25,6 +26,7 @@ import { PickerPopoverComponent } from "./picker-popover.component";
               type="button"
               role="tab"
               [attr.aria-selected]="state === option"
+              [attr.tabindex]="state === option ? 0 : -1"
               (click)="state = option"
             >
               {{ option }}
@@ -34,16 +36,12 @@ import { PickerPopoverComponent } from "./picker-popover.component";
         <label class="cl-picker-field"
           >{{ state }} color
           <input
-            type="color"
-            [ngModel]="color"
-            (ngModelChange)="changeColor($event)"
-          />
-          <input
             [ngModel]="settings['linkColors']?.[state] || ''"
             (ngModelChange)="changeColor($event)"
             placeholder="Inherit"
           />
         </label>
+        <cl-color-wheel [value]="color" (valueChange)="changeColor($event)" />
         <label class="cl-picker-field"
           >Decoration
           <select

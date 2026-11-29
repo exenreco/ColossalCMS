@@ -20,7 +20,7 @@ import { PickerPopoverComponent } from "./picker-popover.component";
             [min]="0"
             [max]="1920"
             [fallback]="1080"
-            [value]="settings['maxWidth'] || 'auto'"
+            [value]="settings['maxWidth'] ?? 'auto'"
             (valueChange)="set('maxWidth', $event)"
           />
         </label>
@@ -43,7 +43,7 @@ import { PickerPopoverComponent } from "./picker-popover.component";
                 [min]="0"
                 [max]="2000"
                 [fallback]="400"
-                [value]="settings['minHeight'] || 'auto'"
+                [value]="settings['minHeight'] ?? 'auto'"
                 (valueChange)="setMinHeight($event)"
               />
             </label>

@@ -21,6 +21,14 @@ import { UnitInputComponent } from "./unit-input.component";
               type="button"
               [attr.aria-label]="tool.label"
               [attr.aria-pressed]="!!settings[tool.key]"
+              [style.font-style]="tool.key === 'italic' ? 'italic' : null"
+              [style.text-decoration]="
+                tool.key === 'underline'
+                  ? 'underline'
+                  : tool.key === 'strike'
+                    ? 'line-through'
+                    : null
+              "
               (click)="set(tool.key, !settings[tool.key])"
             >
               {{ tool.glyph }}

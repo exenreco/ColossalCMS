@@ -29,7 +29,12 @@ import { hexToHsv, hsvToHex } from "./color-math";
       (keydown)="key($event)"
     >
       <span
+        class="cl-color-wheel-shade"
+        [style.opacity]="1 - hsv.brightness"
+      ></span>
+      <span
         class="cl-color-wheel-marker"
+        [style.background]="value"
         [style.left.%]="markerX"
         [style.top.%]="markerY"
       ></span>
@@ -40,6 +45,7 @@ import { hexToHsv, hsvToHex } from "./color-math";
         class="cl-color-range cl-brightness-range"
         type="range"
         [style.--cl-range-color]="brightColor"
+        [style.--cl-thumb-color]="value"
         min="0"
         max="100"
         [ngModel]="brightness"
@@ -50,12 +56,25 @@ import { hexToHsv, hsvToHex } from "./color-math";
   `,
 })
 export class ColorWheelComponent {
-  @Input() value = "#000000";
+  private activeValue = "#000000";
+  private activeHsv = hexToHsv(this.activeValue);
+  @Input() set value(value: string) {
+    this.activeValue = value;
+    const next = hexToHsv(value);
+    this.activeHsv = {
+      hue: next.saturation ? next.hue : this.activeHsv.hue,
+      saturation: next.brightness ? next.saturation : this.activeHsv.saturation,
+      brightness: next.brightness,
+    };
+  }
+  get value() {
+    return this.activeValue;
+  }
   @Output() valueChange = new EventEmitter<string>();
   @ViewChild("wheel") wheel!: ElementRef<HTMLElement>;
   private dragging = false;
   get hsv() {
-    return hexToHsv(this.value);
+    return this.activeHsv;
   }
   get brightness() {
     return Math.round(this.hsv.brightness * 100);
@@ -90,7 +109,7 @@ export class ColorWheelComponent {
   }
   end(event: PointerEvent) {
     if (!this.dragging) return;
-    this.applyPointer(event);
+    if (event.type !== "pointercancel") this.applyPointer(event);
     this.dragging = false;
     if (this.wheel.nativeElement.hasPointerCapture(event.pointerId))
       this.wheel.nativeElement.releasePointerCapture(event.pointerId);

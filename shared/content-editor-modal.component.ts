@@ -1853,7 +1853,18 @@ export class ContentEditorModalComponent implements AfterViewInit, OnDestroy {
     const doc = this.canvasFrame?.nativeElement.contentDocument;
     const block = this.canvasBlocks.get(node.id);
     const selection = doc?.getSelection();
-    const range = selection?.rangeCount ? selection.getRangeAt(0) : null;
+    let range = selection?.rangeCount ? selection.getRangeAt(0) : null;
+    if (
+      key === "link" &&
+      (!range ||
+        range.collapsed ||
+        !block?.contains(range.commonAncestorContainer))
+    ) {
+      const content = block?.querySelector("p,h1,h2,h3,h4,h5,h6");
+      if (!content || !doc) return;
+      range = doc.createRange();
+      range.selectNodeContents(content);
+    }
     const selected =
       this.viewMode === "canvas" &&
       range &&
@@ -1861,6 +1872,7 @@ export class ContentEditorModalComponent implements AfterViewInit, OnDestroy {
       block?.contains(range.commonAncestorContainer) &&
       ["core/heading", "core/paragraph", "core/rich-text"].includes(node.type);
     if (!selected) {
+      if (key === "link") return;
       this.themeState.set(key, !node.settings[key]);
       return;
     }

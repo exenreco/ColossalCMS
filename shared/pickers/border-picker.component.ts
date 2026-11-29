@@ -126,7 +126,8 @@ export class BorderPickerComponent extends PickerBase {
   width(side: string) {
     return (
       this.settings["borderSides"]?.[side] ??
-      (this.settings["borderWidth"] || "auto")
+      this.settings["borderWidth"] ??
+      "auto"
     );
   }
   sideColor(side: string) {

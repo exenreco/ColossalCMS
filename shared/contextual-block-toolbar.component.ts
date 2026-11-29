@@ -69,14 +69,18 @@ import { EditorIconComponent } from "./editor-icon.component";
                 {{ tool[2] }}
               </button>
             }
-            <button
-              class="button small"
-              aria-label="Link"
-              title="Link (Ctrl/Cmd+K)"
-              (click)="format.emit('link')"
-            >
-              🔗
-            </button>
+            @if (
+              node.type === "core/paragraph" || node.type === "core/heading"
+            ) {
+              <button
+                class="button small"
+                aria-label="Link"
+                title="Link (Ctrl/Cmd+K)"
+                (click)="format.emit('link')"
+              >
+                <cl-block-icon icon="link" />
+              </button>
+            }
             <span class="editor-toolbar-select"
               ><select
                 aria-label="Alignment"

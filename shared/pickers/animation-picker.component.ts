@@ -21,6 +21,7 @@ import { UnitInputComponent } from "./unit-input.component";
               type="button"
               role="tab"
               [attr.aria-selected]="phase === option"
+              [attr.tabindex]="phase === option ? 0 : -1"
               (click)="phase = option"
             >
               {{ option }}
@@ -31,6 +32,7 @@ import { UnitInputComponent } from "./unit-input.component";
           <span
             [class]="'cl-animate-' + preset"
             [style.animation-duration.ms]="duration"
+            [style.animation-timing-function]="current.ease || 'ease'"
             [style.animation-iteration-count]="current.loop ? 'infinite' : '1'"
             >Preview</span
           >

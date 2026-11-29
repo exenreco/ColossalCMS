@@ -1,0 +1,254 @@
+/* Reference-led segmented controls, shared by every editor and top-layer picker. */
+.shared-editor,
+.cl-ui-surface {
+  --control-face: var(--editor-panel, #fff);
+  --control-hover: var(--editor-field, #edeff1);
+  --control-selected: #e1e5e9;
+  --control-edge: var(--editor-border, #d9dde1);
+  --control-ink: var(--editor-text, #30343a);
+  --control-muted: var(--editor-muted, #6c737b);
+  --control-shine: #fff9;
+  --control-shadow: #0000000c;
+  --control-ring: var(--editor-accent, #286d50);
+  --control-danger: #b32638;
+}
+.shared-editor[data-color-mode="dark"],
+.cl-ui-surface[data-color-mode="dark"] {
+  --control-face: #17181a;
+  --control-hover: #25272a;
+  --control-selected: #333538;
+  --control-edge: #3e4146;
+  --control-ink: #f1f2f4;
+  --control-muted: #b4b7bd;
+  --control-shine: #ffffff12;
+  --control-shadow: #0003;
+  --control-danger: #f29b9b;
+}
+.shared-editor :is(.button, .editor-tool, .cl-picker-trigger),
+.cl-ui-surface :is(.button, .cl-picker-reset) {
+  min-height: 34px;
+  border: 1px solid var(--control-edge);
+  border-radius: 9px;
+  background: var(--control-face);
+  color: var(--control-ink);
+  box-shadow:
+    inset 0 1px 0 var(--control-shine),
+    0 1px 2px var(--control-shadow);
+  font-size: 12px;
+  line-height: 1.4;
+  transition:
+    background-color 120ms,
+    border-color 120ms,
+    box-shadow 120ms;
+}
+.shared-editor .cl-picker-trigger {
+  min-height: 40px;
+  padding: 7px 10px;
+  font-weight: 500;
+}
+.shared-editor
+  .editor-option-content
+  :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+  background: var(--control-face);
+  color: var(--control-ink);
+  border-color: var(--control-edge);
+  border-radius: 7px;
+  font: inherit;
+  font-size: 12px;
+}
+.shared-editor .editor-option-content :is(label, h3, .field-note) {
+  color: var(--control-muted);
+}
+.shared-editor
+  :is(.button, .editor-tool, .cl-picker-trigger):hover:not(:disabled),
+.cl-ui-surface :is(.button, .cl-picker-reset):hover:not(:disabled) {
+  background-color: var(--control-hover);
+}
+.shared-editor :is(button, input, select, textarea):focus-visible,
+.cl-ui-surface :is(button, input, select, textarea):focus-visible {
+  outline: 2px solid var(--control-ring);
+  outline-offset: 2px;
+}
+.shared-editor button:disabled,
+.cl-ui-surface button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+.shared-editor :is(.button.primary, .editor-save) {
+  background: var(--editor-accent-bg);
+  color: #fff;
+  border-color: var(--editor-accent);
+}
+.shared-editor .button.danger,
+.shared-editor .contextual-block-toolbar .danger {
+  color: var(--control-danger);
+}
+/* Continuous groups retain individual hit targets and a clear selected segment. */
+:is(.shared-editor, .cl-ui-surface) .cl-picker-actions,
+.shared-editor .block-toolbar-actions {
+  display: flex;
+  gap: 0;
+  padding: 0;
+  border: 1px solid var(--control-edge);
+  border-radius: 9px;
+  overflow: hidden;
+  background: var(--control-face);
+  box-shadow:
+    inset 0 1px 0 var(--control-shine),
+    0 1px 2px var(--control-shadow);
+}
+:is(.shared-editor, .cl-ui-surface) .cl-picker-actions button,
+.shared-editor .block-toolbar-actions button {
+  flex: 1 0 auto;
+  min-height: 34px;
+  padding: 6px 9px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--control-muted);
+  box-shadow: none;
+  font-size: 12px;
+  cursor: pointer;
+}
+:is(.shared-editor, .cl-ui-surface) .cl-picker-actions button + button,
+.shared-editor .block-toolbar-actions button + button {
+  border-left: 1px solid var(--control-edge);
+}
+:is(.shared-editor, .cl-ui-surface)
+  .cl-picker-actions
+  button:hover:not(:disabled),
+.shared-editor .block-toolbar-actions button:hover:not(:disabled) {
+  color: var(--control-ink);
+  background: var(--control-hover);
+}
+.shared-editor .contextual-block-toolbar [aria-pressed="true"],
+.shared-editor .contextual-block-toolbar [aria-pressed="true"]:hover,
+:is(.shared-editor, .cl-ui-surface)
+  .cl-picker-actions
+  :is([aria-pressed="true"], [aria-selected="true"]),
+:is(.shared-editor, .cl-ui-surface)
+  .cl-picker-actions
+  button:is([aria-pressed="true"], [aria-selected="true"]):hover,
+.shared-editor .cl-picker-trigger[aria-expanded="true"] {
+  background: var(--control-selected);
+  color: var(--control-ink);
+  box-shadow:
+    inset 0 1px 0 var(--control-shine),
+    inset 0 0 0 1px var(--control-edge);
+}
+:is(.shared-editor, .cl-ui-surface) .cl-picker-actions button:focus-visible,
+.shared-editor .block-toolbar-actions button:focus-visible {
+  outline-offset: -3px;
+}
+.shared-editor .contextual-block-toolbar {
+  padding: 6px;
+  gap: 6px;
+  border-color: var(--control-edge);
+  border-radius: 12px;
+  background: var(--editor-panel);
+}
+.shared-editor .block-toolbar-scroll .button {
+  min-width: 34px;
+  padding: 6px 8px;
+}
+/* Top-layer controls carry their own theme; no white fields in dark popovers. */
+.cl-ui-surface.cl-picker-popover,
+.cl-ui-surface .cl-picker-body,
+.cl-ui-surface .cl-picker-popover-heading {
+  background: var(--editor-panel);
+  color: var(--control-ink);
+  border-color: var(--control-edge);
+}
+.cl-ui-surface
+  .cl-picker-body
+  :is(
+    input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),
+    select,
+    textarea
+  ),
+.cl-ui-surface .cl-unit-input__value {
+  background: var(--control-face);
+  color: var(--control-ink);
+  border-color: var(--control-edge);
+  border-radius: 6px;
+  font: inherit;
+  min-height: 30px;
+}
+.cl-ui-surface
+  .cl-picker-body
+  :is(.cl-spacing-diagram, .cl-border-diagram, fieldset, h4) {
+  border-color: var(--control-edge);
+}
+.cl-ui-surface
+  .cl-picker-body
+  :is(.cl-spacing-diagram label, .cl-border-diagram label) {
+  background: var(--control-face);
+  color: var(--control-ink);
+  border-color: var(--control-edge);
+}
+.cl-ui-surface .cl-picker-body :is(label, legend, .cl-picker-range-label) {
+  color: var(--control-muted);
+}
+.cl-ui-surface .cl-picker-body input[type="range"] {
+  padding: 0;
+  border: 0;
+  accent-color: var(--control-ring);
+}
+.cl-ui-surface .cl-picker-body input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+  accent-color: var(--control-ring);
+}
+.cl-ui-surface .cl-picker-checkbox {
+  justify-content: flex-start;
+}
+.cl-ui-surface .cl-picker-checkbox > span {
+  margin-left: 0;
+}
+.cl-ui-surface
+  :is(.cl-spacing-center, .cl-border-color-editor, .cl-gradient-preview) {
+  color: var(--control-muted);
+  border-color: var(--control-edge);
+}
+.cl-ui-surface .cl-animation-preview {
+  background: var(--control-face);
+}
+.cl-ui-surface .cl-animation-preview span {
+  background: var(--control-selected);
+  color: var(--control-ink);
+  border: 1px solid var(--control-edge);
+}
+.cl-ui-surface .cl-unit-input__value :is(input, select) {
+  box-shadow: none;
+}
+.cl-ui-surface .cl-picker-field input[type="range"].cl-hue-range {
+  background: linear-gradient(
+    to right,
+    #f00,
+    #ff0,
+    #0f0,
+    #0ff,
+    #00f,
+    #f0f,
+    #f00
+  );
+}
+.cl-ui-surface .cl-picker-field input[type="range"].cl-brightness-range {
+  background: linear-gradient(to right, #000, var(--cl-range-color, #fff));
+}
+.cl-ui-surface .cl-picker-field input[type="range"].cl-alpha-range {
+  background-image:
+    linear-gradient(to right, transparent, var(--cl-range-color, #000)),
+    repeating-conic-gradient(#ddd 0 25%, #fff 0 50%);
+  background-size:
+    100% 100%,
+    12px 12px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .shared-editor :is(button, input, select),
+  .cl-ui-surface :is(button, input, select) {
+    transition: none;
+  }
+}

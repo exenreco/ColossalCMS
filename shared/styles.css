@@ -2,6 +2,7 @@
 @import "./theme-outline.css";
 @import "./pickers/pickers.css";
 @import "./editor-shell.css";
+@import "./editor-controls.css";
 @import "./admin-appearance.css";
 @import "./admin-tables.css";
 @import "./admin-analytics.css";

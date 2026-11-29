@@ -24,6 +24,7 @@ import { hexToHsv, hsvToHex, normalizeHex } from "./color-math";
             min="0"
             max="360"
             [ngModel]="hue"
+            [style.--cl-thumb-color]="hueColor"
             (ngModelChange)="setHue($event)"
           />
           <span class="cl-picker-range-value">{{ hue }}°</span>
@@ -42,6 +43,7 @@ import { hexToHsv, hsvToHex, normalizeHex } from "./color-math";
             class="cl-color-range cl-alpha-range"
             type="range"
             [style.--cl-range-color]="opaque"
+            [style.--cl-thumb-color]="value"
             min="0"
             max="100"
             [ngModel]="alpha"
@@ -98,6 +100,7 @@ export class ColorPickerComponent {
   @Input() value = "";
   @Input() palette: string[] = [];
   @Output() valueChange = new EventEmitter<string>();
+  private hueOverride?: { color: string; hue: number };
   get opaque() {
     return normalizeHex(this.value);
   }
@@ -112,7 +115,13 @@ export class ColorPickerComponent {
     );
   }
   get hue() {
-    return Math.round(hexToHsv(this.value).hue);
+    const hue = Math.round(hexToHsv(this.value).hue);
+    if (this.hueOverride && hue === this.hueOverride.hue % 360)
+      return this.hueOverride.hue;
+    return hue;
+  }
+  get hueColor() {
+    return hsvToHex(this.hue, 1, 1);
   }
   pick(color: string) {
     const alpha = this.value.length === 9 ? this.value.slice(7) : "";
@@ -133,7 +142,9 @@ export class ColorPickerComponent {
   }
   setChannel(index: number, value: number) {
     const channels = this.rgb;
-    channels[index] = Math.max(0, Math.min(255, Number(value) || 0));
+    channels[index] = Math.round(
+      Math.max(0, Math.min(255, Number(value) || 0)),
+    );
     this.pick(
       "#" +
         channels
@@ -143,8 +154,11 @@ export class ColorPickerComponent {
   }
   setHue(value: number) {
     const hsv = hexToHsv(this.value);
-    this.pick(
-      hsvToHex(Number(value), hsv.saturation || 1, hsv.brightness || 1),
-    );
+    const hue = Number(value);
+    const color =
+      hsvToHex(hue, hsv.saturation || 1, hsv.brightness || 1) +
+      (this.value.length === 9 ? this.value.slice(7) : "");
+    this.hueOverride = { color, hue };
+    this.valueChange.emit(color);
   }
 }
