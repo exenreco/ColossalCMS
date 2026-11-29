@@ -101,6 +101,18 @@ import { UnitInputComponent } from "./unit-input.component";
           />
         </label>
         <label class="cl-picker-field"
+          >Letter spacing
+          <cl-unit-input
+            label="Letter spacing"
+            [slider]="true"
+            [min]="-10"
+            [max]="20"
+            [fallback]="0"
+            [value]="settings['letterSpacing']"
+            (valueChange)="set('letterSpacing', $event)"
+          />
+        </label>
+        <label class="cl-picker-field"
           >Text indent
           <cl-unit-input
             label="Text indent"

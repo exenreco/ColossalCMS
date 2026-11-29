@@ -168,6 +168,7 @@ const styles = {
     "font-weight": [/^(400|700)$/],
     "font-style": [/^(normal|italic)$/],
     "line-height": [new RegExp(`^${positiveLengthCssPattern}$`)],
+    "letter-spacing": [new RegExp(`^${lengthCssPattern}$`)],
     "text-indent": [new RegExp(`^${positiveLengthCssPattern}$`)],
     "text-decoration": [
       /^(none|underline|line-through|underline line-through)$/,
@@ -1194,6 +1195,12 @@ function styleSettings(s) {
   if (s.fontSize) css += "font-size:" + cssLength(s.fontSize, 8, 96) + ";";
   if (s.lineHeight)
     css += "line-height:" + cssLength(s.lineHeight, 10, 160) + ";";
+  if (
+    s.letterSpacing !== undefined &&
+    s.letterSpacing !== null &&
+    s.letterSpacing !== ""
+  )
+    css += "letter-spacing:" + cssLength(s.letterSpacing, -10, 20) + ";";
   if (s.textIndent)
     css += "text-indent:" + cssLength(s.textIndent, 0, 120) + ";";
   if (s.bold) css += "font-weight:700;";
@@ -2333,6 +2340,7 @@ function typographyAttributes(settings) {
         "fontFamily",
         "fontSize",
         "lineHeight",
+        "letterSpacing",
         "textIndent",
         "bold",
         "italic",

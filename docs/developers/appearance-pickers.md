@@ -26,6 +26,8 @@ Numeric length controls share `UnitInputComponent`. Legacy numeric settings rema
 
 ## Shared control design
 
+Typography includes a Letter spacing slider, numeric field and unit selector. Values default to zero, support negative and fractional spacing, and persist as the `letterSpacing` appearance setting. Pixel controls range from -10px to 20px. The same setting renders on the block wrapper and its inner heading/paragraph typography in the canvas and public site.
+
 The Gradient picker adds stops directly on the rail. Select and drag a handle to move it; each stop also has color and percentage fields and its own delete icon. Delete or Backspace on a handle removes that stop without invoking the editor's block-delete command. Two stops are retained as the minimum and eight as the maximum. New stops sample the rail's color, including interpolated alpha. There are no separate Add stop or Remove stop buttons.
 
 `shared/editor-controls.css` supplies the segmented control treatment used across theme, maintenance, page and post editors. Groups share a continuous border, thin internal dividers, a raised selected segment, readable disabled states and visible keyboard focus. Semantic control tokens adapt to both editor color modes, including top-layer popovers. Color ramps and checkerboards keep their specialized backgrounds instead of inheriting flat input backgrounds.

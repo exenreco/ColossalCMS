@@ -6,6 +6,40 @@ import {
   validateDocument,
 } from "../server/theme-engine.mjs";
 
+test("letter spacing preserves zero and fractional values and bounds unsafe input", () => {
+  for (const [value, expected] of [
+    [0, "0px"],
+    [2.5, "2.5px"],
+    [-1.5, "-1.5px"],
+    ["0.05em", "0.05em"],
+    [999, "20px"],
+    [-999, "-10px"],
+    ["1px;color:red", "0px"],
+  ]) {
+    const document = defaultTheme();
+    document.templates.default.children.splice(1, 0, {
+      id: "spacing-paragraph",
+      type: "core/paragraph",
+      settings: { html: "Spacing example", letterSpacing: value },
+    });
+    for (const preview of [false, true]) {
+      const rendered = renderTheme(validateDocument(document, true), {
+        kind: "page",
+        preview,
+        content: { title: "Test", body: "" },
+        settings: {},
+        allContent: [],
+        media: [],
+      });
+      assert.ok(
+        rendered.html.includes(`letter-spacing:${expected}`),
+        String(value),
+      );
+      assert.ok(!rendered.html.includes("1px;color:red"));
+    }
+  }
+});
+
 test("heading typography targets every heading element, overriding theme defaults in canvas and public output", () => {
   for (const level of ["h1", "h2", "h3", "h4", "h5", "h6"]) {
     const document = defaultTheme();
@@ -18,6 +52,7 @@ test("heading typography targets every heading element, overriding theme default
         fontFamily: "Georgia",
         fontSize: "2rem",
         lineHeight: "3rem",
+        letterSpacing: "-0.05em",
         color: "#123456",
         align: "right",
         textIndent: 12,
@@ -44,6 +79,7 @@ test("heading typography targets every heading element, overriding theme default
         "font-family:'Georgia'",
         "font-size:2rem",
         "line-height:3rem",
+        "letter-spacing:-0.05em",
         "color:#123456",
         "text-align:right",
         "text-indent:12px",
