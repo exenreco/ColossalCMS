@@ -30,6 +30,31 @@ const documentWithIcon = (settings) => {
   return document;
 };
 
+test("operating system icons are searchable and render their bundled drawings", () => {
+  for (const [name, label] of [
+    ["android", "Android"],
+    ["ios", "iOS"],
+    ["windows", "Windows"],
+    ["linux", "Linux"],
+  ]) {
+    assert.equal(
+      searchIcons(label.toUpperCase()).find((icon) => icon.name === name)
+        ?.label,
+      label,
+    );
+    assert.notDeepEqual(iconDrawing(name), BLOCK_ICON_PATHS.block);
+    const document = validateDocument(
+      documentWithIcon({ iconName: name }),
+      true,
+    );
+    assert.equal(document.templates.home.children[0].settings.iconName, name);
+    const rendered = renderTheme(document, context);
+    for (const path of iconDrawing(name))
+      assert.ok(rendered.html.includes(`d="${path}"`));
+    assert.doesNotMatch(renderIcon({ iconName: name }), /<script|href=|src=/);
+  }
+});
+
 test("icon picker catalog covers every bundled icon and searches labels and tokens", () => {
   const names = new Set(ICON_CATALOG.map((icon) => icon.name));
   assert.equal(names.size, ICON_CATALOG.length);

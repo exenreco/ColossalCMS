@@ -115,6 +115,7 @@ export class AppearancePickerPanelComponent {
   get textBlock() {
     return [
       "core/button",
+      "core/project-release",
       "core/menu",
       "core/menu-item",
       "core/custom-link",

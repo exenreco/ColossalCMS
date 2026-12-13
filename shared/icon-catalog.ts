@@ -1,5 +1,24 @@
 /** Bundled SVG drawings shared by the editor, icon picker, and public renderer. */
 export const BLOCK_ICON_PATHS: Record<string, string[]> = {
+  android: [
+    "M6 8a6 6 0 0 1 12 0H6zM8 3 6.5 1.5M16 3l1.5-1.5",
+    "M6 10h12v7a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1v-7z",
+    "M3 10v7M21 10v7M9 18v4M15 18v4M9 5.5h.01M15 5.5h.01",
+  ],
+  ios: [
+    "M15 2c0 2-1.5 4-3.5 4C11.5 4 13 2 15 2z",
+    "M19 8c-1.3-1.6-3.2-1.7-5-1-1.3.6-2 .6-3.3 0C8 6 5 7.5 4.5 11c-.6 3.7 1.8 9.7 4.1 10 1 .1 1.8-.7 3.4-.7s2.2.8 3.4.7c1.8-.2 3.4-3 4.1-5-3.4-1.5-3.8-5.4-.5-8z",
+  ],
+  windows: [
+    "M3 5.5 10.5 4v7H3zM13 3.5 21 2v9h-8z",
+    "M3 13h7.5v7L3 18.5zM13 13h8v9l-8-1.5z",
+  ],
+  linux: [
+    "M8 9V6a4 4 0 0 1 8 0v3c0 2 3 4 3 8M8 9c0 2-3 4-3 8",
+    "M9 12c-1 1.5-2 4-1 6 1.5 2 6.5 2 8 0 1-2 0-4.5-1-6",
+    "M9.5 7h.01M14.5 7h.01M9 10l3-2 3 2-3 2z",
+    "M7 17l3 3-1 2H2l1-3zM17 17l-3 3 1 2h7l-1-3z",
+  ],
   "table-header": ["M3 3h18v18H3z", "M3 8h18M3 5h18M9 8v13M15 8v13"],
   "table-body": ["M3 3h18v18H3z", "M3 8h18M3 16h18M9 8v8M15 8v8"],
   "table-footer": ["M3 3h18v18H3z", "M3 16h18M3 19h18M9 3v13M15 3v13"],
@@ -280,10 +299,13 @@ export function iconName(value: unknown): string {
 export const ICON_CATALOG = Object.keys(allDrawings)
   .map((name) => ({
     name,
-    label: name
-      .split("-")
-      .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-      .join(" "),
+    label:
+      name === "ios"
+        ? "iOS"
+        : name
+            .split("-")
+            .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+            .join(" "),
   }))
   .sort((a, b) => a.label.localeCompare(b.label));
 

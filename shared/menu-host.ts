@@ -4,6 +4,7 @@ import { hydrateTableOfContents } from "./table-of-contents-host";
 import { hydrateTrivia } from "../plugins/trivia/client";
 import { hydrateMessaging } from "../plugins/messaging/client";
 import { hydrateProtectedFiles } from "./protected-file-host";
+import { hydrateProjectReleases } from "./project-release-host";
 import { hydrateFrontendPlugins } from "./frontend-plugin-registry";
 const hydrated = new WeakSet<Document>();
 const editorSelections = new WeakMap<Document, Element | null>();
@@ -48,6 +49,7 @@ export function hydrateMenus(doc: Document) {
   hydrateTrivia(doc);
   hydrateMessaging(doc);
   hydrateProtectedFiles(doc);
+  hydrateProjectReleases(doc);
   if (hydrated.has(doc)) return;
   hydrated.add(doc);
   doc.addEventListener("click", (event) => {

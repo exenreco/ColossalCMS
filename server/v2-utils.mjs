@@ -6,6 +6,7 @@ import {
 } from "../shared/table-tree.ts";
 import { MAX_BLOCK_DEPTH, MAX_CONTENT_BLOCKS } from "../shared/block-limits.ts";
 import { navigationSettingsError } from "../shared/navigation-blocks.ts";
+import { releaseSettingsError } from "../shared/project-release.ts";
 import { validateSeo } from "./seo.mjs";
 import { normalizeFormattedHtmlBlocks } from "../shared/formatted-html.ts";
 import { themeMediaIds, sanitizeParagraph } from "./theme-engine.mjs";
@@ -532,6 +533,10 @@ export async function validateDetails(db, details = {}) {
       const settings = JSON.parse(JSON.stringify(block.settings));
       const navigationError = navigationSettingsError(block.type, settings);
       if (navigationError) fail(navigationError);
+      if (block.type === "core/project-release") {
+        const error = releaseSettingsError(settings);
+        if (error) fail(error);
+      }
       if (block.type === "core/icon") {
         if (
           settings.iconName !== undefined &&

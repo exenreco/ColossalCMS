@@ -1,5 +1,84 @@
 [
   {
+    "type": "core/project-release",
+    "label": "Project Download",
+    "category": "Content",
+    "description": "Application downloads with automatic system detection and a platform selector",
+    "icon": "fas fa-download",
+    "container": false,
+    "fields": [
+      {
+        "key": "appName",
+        "label": "Application name",
+        "type": "text",
+        "default": ""
+      },
+      {
+        "key": "releaseVersion",
+        "label": "Release version",
+        "type": "text",
+        "default": ""
+      },
+      {
+        "key": "buttonLabel",
+        "label": "Button label",
+        "type": "text",
+        "default": "Download"
+      },
+      {
+        "key": "autoDetect",
+        "label": "Detect visitor's system",
+        "type": "checkbox",
+        "default": true
+      },
+      {
+        "key": "androidUrl",
+        "label": "Android download URL",
+        "type": "text",
+        "default": ""
+      },
+      {
+        "key": "iosUrl",
+        "label": "iOS download URL",
+        "type": "text",
+        "default": ""
+      },
+      {
+        "key": "windowsUrl",
+        "label": "Windows download URL",
+        "type": "text",
+        "default": ""
+      },
+      {
+        "key": "linuxUrl",
+        "label": "Linux download URL",
+        "type": "text",
+        "default": ""
+      },
+      {
+        "key": "macAppleSiliconUrl",
+        "label": "macOS Apple Silicon URL",
+        "type": "text",
+        "default": "",
+        "help": "For M-series Macs."
+      },
+      {
+        "key": "macIntelUrl",
+        "label": "macOS Intel URL",
+        "type": "text",
+        "default": ""
+      },
+      {
+        "key": "macUniversalUrl",
+        "label": "macOS Universal URL",
+        "type": "text",
+        "default": "",
+        "help": "Optional build supporting both Apple Silicon and Intel."
+      }
+    ],
+    "toolbar": ["buttonLabel", "autoDetect"]
+  },
+  {
     "type": "core/table",
     "label": "Table",
     "category": "Content",

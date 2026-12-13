@@ -568,6 +568,10 @@ A Slider contains Slide blocks and uses Swiper settings for behavior/navigation.
 
 ### Buttons and navigation menus
 
+**Project Download** (`core/project-release`) displays an application download button with the selected operating system's icon and a **Choose version** toggle. In its Inspector, enter the application name, release version, button label, and download URLs for Android, iOS, Windows, Linux, macOS Apple Silicon, macOS Intel, and optionally macOS Universal. Empty platforms are omitted. Links accept HTTP(S) URLs or site-relative paths; they can point to installers or app-store listings. The block links to existing releases and does not build or upload binaries.
+
+**Detect visitor's system** is enabled by default. Detection selects an available matching download; visitors can always choose another version. Macs use architecture hints when the browser supplies them. An ambiguous Mac uses the universal build if supplied, otherwise asks the visitor to choose Apple Silicon or Intel. Unsupported/unknown systems ask for a manual choice instead of guessing. Detection stays in the browser and is not stored or sent to the server. The shared editor canvas previews the controls with the primary download disabled. Without JavaScript, the version toggle exposes ordinary download links. See [browser architecture-hint availability](https://developer.mozilla.org/en-US/docs/Web/API/NavigatorUAData/getHighEntropyValues) for browser limitations.
+
 **Button** provides editable text, a link, optional new-tab behavior, and a bundled SVG icon before or after its text. Set Icon position to **none** for a text-only button. Icon size and the shared Typography and appearance controls work in theme, maintenance, post, and page editors.
 
 **Menu** contains **Menu Item**, **Custom Link**, and **Button** blocks. Add a Menu Item from Blocks while a Menu is selected, then use its Inspector to choose an existing site page or enter a custom link. Leave its label empty to use the page title. Selected page URLs follow slug changes; unpublished or deleted pages are omitted publicly.
