@@ -14,7 +14,7 @@ test("every core block has a unique icon and mapped toolbar tools", () => {
   const catalog = definitions.filter(
     (b) => !b.legacy && b.type.startsWith("core/"),
   );
-  assert.equal(catalog.length, 44);
+  assert.equal(catalog.length, 46);
   assert.equal(new Set(catalog.map((b) => b.icon)).size, catalog.length);
   const actions = new Set([
     "bold",
@@ -25,6 +25,7 @@ test("every core block has a unique icon and mapped toolbar tools", () => {
     "replace",
     "addColumn",
     "removeColumn",
+    "addParagraph",
   ]);
   for (const block of catalog) {
     if (block.type === "core/rich-text") assert.deepEqual(block.toolbar, []);

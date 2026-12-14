@@ -8,6 +8,11 @@ import { renderGallery, GALLERY_CSS } from "./gallery-renderer.mjs";
 import { renderCodeBlock, CODE_BLOCK_CSS } from "./code-renderer.mjs";
 import { codeSettingsError } from "../shared/code-settings.ts";
 import {
+  listPlacementError,
+  renderList,
+  LIST_BLOCK_CSS,
+} from "../shared/list-blocks.ts";
+import {
   renderProjectRelease,
   releaseSettingsError,
   PROJECT_RELEASE_CSS,
@@ -182,6 +187,9 @@ const styles = {
     "font-style": [/^(normal|italic)$/],
     "line-height": [new RegExp(`^${positiveLengthCssPattern}$`)],
     "letter-spacing": [new RegExp(`^${lengthCssPattern}$`)],
+    "list-style-type": [
+      /^(disc|circle|square|decimal|lower-alpha|upper-alpha|lower-roman|upper-roman|none)$/,
+    ],
     "text-indent": [new RegExp(`^${positiveLengthCssPattern}$`)],
     "text-decoration": [
       /^(none|underline|line-through|underline line-through)$/,
@@ -404,7 +412,7 @@ export function sanitizeTemplate(
         "playsinline",
       ],
       source: ["src", "type"],
-      ol: ["start"],
+      ol: ["start", "reversed"],
       form: ["action", "method", "role"],
       input: ["type", "name", "value", "placeholder", "aria-label"],
       button: ["type", "disabled"],
@@ -998,6 +1006,8 @@ export function validateDocument(input, core = false) {
     )
       fail("Invalid block or duplicate block ID.");
     ids.add(node.id);
+    const listError = listPlacementError(parentType, node.type);
+    if (listError) fail(listError);
     if (node.editor !== undefined && !validOutlineMetadata(node.editor))
       fail("Outline labels must be plain text and icons must be valid tokens.");
     if (
@@ -1166,6 +1176,8 @@ export function validateDocument(input, core = false) {
           "core/row",
           "core/slider",
           "core/gallery",
+          "core/list",
+          "core/list-item",
           "core/slide",
           "core/overlay",
           "core/gltf",
@@ -1618,6 +1630,8 @@ export function compileBlock(
     html = sanitizeTemplate(s.html || "");
   else if (type === "core/button") html = renderButton(s);
   else if (type === "core/code") html = renderCodeBlock(s);
+  else if (type === "core/list") html = renderList(s, children);
+  else if (type === "core/list-item") html = children;
   else if (
     [
       "core/gallery",
@@ -1654,7 +1668,9 @@ export function compileBlock(
         ? "cl-overlay-block"
         : type === "core/gltf"
           ? "cl-gltf-block"
-          : "";
+          : type === "core/list-item"
+            ? "cl-list-item"
+            : "";
   if (d._gen && s.minHeightEnabled)
     d._gen.push(minHeightCss(b.id, s, type === "core/slider"));
   if (d._gen && /^[\w-]+$/.test(b.id)) {
@@ -1701,8 +1717,11 @@ export function compileBlock(
       'class="theme-button"',
       `data-block-id="${esc(b.id)}"${b._sourceId ? ` data-source-block-id="${esc(b._sourceId)}"` : ""} class="theme-block theme-button ${classes} ${hidden}" style="${styleSettings(s)}"${/^[a-zA-Z][\w-]*$/.test(s.anchor || "") ? ` id="${esc(s.anchor)}"` : ""}`,
     );
+  const tag = type === "core/list-item" ? "li" : "div";
   return (
-    '<div data-block-id="' +
+    "<" +
+    tag +
+    ' data-block-id="' +
     esc(b.id) +
     '"' +
     (b._sourceId ? ' data-source-block-id="' + esc(b._sourceId) + '"' : "") +
@@ -1720,7 +1739,7 @@ export function compileBlock(
     styleSettings(s) +
     '">' +
     html +
-    "</div>"
+    `</${tag}>`
   );
 }
 export function compileDocument(d) {
@@ -2446,6 +2465,7 @@ export const BASE_THEME_CSS =
   PROJECT_RELEASE_CSS +
   GALLERY_CSS +
   CODE_BLOCK_CSS +
+  LIST_BLOCK_CSS +
   pluginBlocks.styles +
   ".theme-root{min-height:100vh}.theme-root *{box-sizing:border-box}.theme-root img,.theme-root video{max-width:100%;height:auto}.theme-root audio{width:100%}.theme-root figure{margin:20px 0}.theme-root figcaption{font-size:13px;color:#74846a}.theme-menu{display:flex;gap:24px;flex-wrap:wrap}.theme-post-grid article{background:#ffffff;padding:24px;border:1px solid #e0e6da;border-radius:12px}.theme-post-grid a{text-decoration:none}.theme-post-grid h2{line-height:1.4}.theme-root pre{white-space:pre-wrap;background:#eaf0e1;padding:20px}.theme-root input,.theme-root button{font:inherit;padding:10px;border:1px solid #becdb4;border-radius:6px}.theme-pagination{display:flex;gap:24px;justify-content:center;padding:24px}@media(min-width:1025px){.theme-hide-desktop{display:none!important}}@media(min-width:641px) and (max-width:1024px){.theme-hide-tablet{display:none!important}.theme-post-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}@media(max-width:640px){.theme-hide-mobile{display:none!important}.theme-columns,.theme-post-grid{grid-template-columns:1fr!important}}";
 export const PICKER_THEME_CSS =

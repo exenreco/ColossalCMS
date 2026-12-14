@@ -1,5 +1,69 @@
 [
   {
+    "type": "core/list",
+    "label": "List",
+    "category": "Content",
+    "description": "An ordered or unordered list of List Item blocks",
+    "icon": "fas fa-list-block",
+    "container": true,
+    "fields": [
+      {
+        "key": "listType",
+        "label": "List type",
+        "type": "select",
+        "default": "unordered",
+        "options": ["unordered", "ordered"]
+      },
+      {
+        "key": "unorderedStyle",
+        "label": "Bullet style",
+        "type": "select",
+        "default": "disc",
+        "options": ["disc", "circle", "square", "none"]
+      },
+      {
+        "key": "orderedStyle",
+        "label": "Number style",
+        "type": "select",
+        "default": "decimal",
+        "options": [
+          "decimal",
+          "lower-alpha",
+          "upper-alpha",
+          "lower-roman",
+          "upper-roman",
+          "none"
+        ]
+      },
+      {
+        "key": "start",
+        "label": "Start at",
+        "type": "number",
+        "default": 0,
+        "min": 0,
+        "max": 1000000,
+        "help": "0 uses automatic numbering."
+      },
+      {
+        "key": "reversed",
+        "label": "Reverse numbering",
+        "type": "checkbox",
+        "default": false
+      }
+    ],
+    "toolbar": ["listType"]
+  },
+  {
+    "type": "core/list-item",
+    "label": "List Item",
+    "category": "Content",
+    "description": "An item inside a List that can contain content and layout blocks",
+    "icon": "fas fa-list-item",
+    "container": true,
+    "fields": [],
+    "toolbar": ["addParagraph"]
+  },
+  {
     "type": "core/code",
     "label": "Code",
     "category": "Content",

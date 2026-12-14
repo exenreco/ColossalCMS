@@ -1,5 +1,7 @@
 /** Bundled SVG drawings shared by the editor, icon picker, and public renderer. */
 export const BLOCK_ICON_PATHS: Record<string, string[]> = {
+  "list-block": ["M8 5h13M8 12h13M8 19h13", "M3 5h.01M3 12h.01M3 19h.01"],
+  "list-item": ["M8 12h13", "M3 12h.01"],
   "code-snippet": ["M8 5 2 12l6 7M16 5l6 7-6 7M14 3l-4 18"],
   gallery: ["M6 3h15v14M3 7h14v14H3z", "M3 17l4-4 3 3 3-4 4 5", "M7 10h.01"],
   android: [

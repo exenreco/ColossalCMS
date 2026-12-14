@@ -9,6 +9,8 @@ import {
 // @ts-ignore Node 24 loads shared TypeScript helpers directly.
 import { MAX_BLOCK_DEPTH, MAX_THEME_BLOCKS } from "./block-limits.ts";
 import type { BlockDefinition, BlockNode } from "./theme-models";
+// @ts-ignore Shared with the Node runtime.
+import { listDefaultChildren, listPlacementError } from "./list-blocks.ts";
 // @ts-ignore Node 24 loads this shared TypeScript helper directly; Angular resolves the same source.
 import * as contextBlocks from "./context-blocks.ts";
 const { canPlacePagination, paginationPlacementValid, postListChildren } =
@@ -157,6 +159,7 @@ function safeSettings(
   visit(value);
 }
 function accepts(parent: BlockNode, child: BlockNode) {
+  if (listPlacementError(parent.type, child.type)) return false;
   if (parent.type === "core/gallery") return child.type === "core/image";
   if (!tablePlacement(parent.type, child.type)) return false;
   if (["core/menu", "core/menu-item"].includes(parent.type))
@@ -205,6 +208,7 @@ export function applyOutlineCommand(
       ...(def.container
         ? {
             children:
+              listDefaultChildren(type, make) ??
               tableDefaultChildren(
                 type,
                 Object.fromEntries(

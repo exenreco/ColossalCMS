@@ -6,6 +6,7 @@ import {
   tableStructureError,
 } from "./table-tree";
 import { MAX_BLOCK_DEPTH } from "./block-limits";
+import { listDefaultChildren, listPlacementError } from "./list-blocks";
 import type { TableRange } from "./table-block";
 import { BlockPattern, clonePatternBlocks } from "./block-patterns";
 import { applyOutlineCommand } from "./outline-document";
@@ -94,9 +95,13 @@ export class ThemeEditorState {
         (wrapped ? 1 : 0) +
         (block
           ? this.depth(block)
-          : ["core/columns", "core/post-list"].includes(source.type || "")
-            ? 1
-            : 0) <=
+          : source.type === "core/list"
+            ? 2
+            : ["core/list-item", "core/columns", "core/post-list"].includes(
+                  source.type || "",
+                )
+              ? 1
+              : 0) <=
       MAX_BLOCK_DEPTH
     );
   }
@@ -326,6 +331,9 @@ export class ThemeEditorState {
       ...(def.container
         ? {
             children:
+              listDefaultChildren(type, (childType) =>
+                this.create(childType),
+              ) ??
               tableDefaultChildren(
                 type,
                 Object.fromEntries(
@@ -576,6 +584,7 @@ export class ThemeEditorState {
     return wrapper;
   }
   private accepts(parentType: string, childType: string) {
+    if (listPlacementError(parentType, childType)) return false;
     if (parentType === "core/gallery") return childType === "core/image";
     if (!tablePlacement(parentType, childType)) return false;
     if (["core/menu", "core/menu-item"].includes(parentType))

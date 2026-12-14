@@ -3,6 +3,12 @@ import { canvasBlockId } from "./context-blocks";
 import { renderIcon, validIcon } from "./icon-catalog";
 
 const placeholders: Record<string, [string, string, string]> = {
+  "core/list": ["List", "list-block", "Add List Item blocks"],
+  "core/list-item": [
+    "List Item",
+    "list-item",
+    "Add content blocks to this item",
+  ],
   "core/gallery": [
     "Gallery",
     "gallery",

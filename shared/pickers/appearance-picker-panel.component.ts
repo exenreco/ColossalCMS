@@ -135,6 +135,8 @@ export class AppearancePickerPanelComponent {
       "core/table-row",
       "core/table-cell",
       "core/paragraph",
+      "core/list",
+      "core/list-item",
       "core/title",
       "core/tagline",
       "core/excerpt",

@@ -35,6 +35,7 @@ import { hydrateSliders } from "./swiper-host";
 import { hydrateModels } from "./gltf-host";
 import { modelFieldVisible } from "./model-field-visibility";
 import { imageSizeFieldVisible } from "./image-size";
+import { listFieldVisible } from "./list-blocks";
 import { themeBodyAttributes } from "./theme-body";
 import { syncEditorCanvasAppearance } from "./editor-canvas-appearance";
 import { EditorCanvasUpdates } from "./editor-canvas-updates";
@@ -1030,6 +1031,11 @@ export class ContentEditorModalComponent implements AfterViewInit, OnDestroy {
       )?.fields || []
     ).filter(
       (field) =>
+        listFieldVisible(
+          this.themeState.node?.type,
+          this.themeState.node?.settings || {},
+          field.key,
+        ) &&
         imageSizeFieldVisible(
           this.themeState.node?.type,
           this.themeState.node?.settings || {},

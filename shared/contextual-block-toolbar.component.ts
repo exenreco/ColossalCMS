@@ -259,6 +259,24 @@ import { EditorIconComponent } from "./editor-icon.component";
               Add image
             </button>
           }
+          @if (node.type === "core/list") {
+            <button
+              type="button"
+              class="button small"
+              (click)="state.insert('core/list-item', node.id)"
+            >
+              Add item
+            </button>
+          }
+          @if (node.type === "core/list-item") {
+            <button
+              type="button"
+              class="button small"
+              (click)="state.insert('core/paragraph', node.id)"
+            >
+              Add paragraph
+            </button>
+          }
         </div>
         <button
           class="toolbar-icon tool-next"

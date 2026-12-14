@@ -46,6 +46,7 @@ import { HtmlCanvasEditor } from "./html-canvas-editor";
 import { canvasBlockId } from "./context-blocks";
 import { modelFieldVisible } from "./model-field-visibility";
 import { imageSizeFieldVisible } from "./image-size";
+import { listFieldVisible } from "./list-blocks";
 import { ColorPickerComponent } from "./pickers/color-picker.component";
 import { ThemeLoading, resolveThemeLoading } from "./theme-loading";
 import {
@@ -268,6 +269,11 @@ export class ThemeEditorComponent implements OnInit, OnDestroy {
       [];
     return all.filter(
       (f) =>
+        listFieldVisible(
+          this.state.node?.type,
+          this.state.node?.settings || {},
+          f.key,
+        ) &&
         imageSizeFieldVisible(
           this.state.node?.type,
           this.state.node?.settings || {},
