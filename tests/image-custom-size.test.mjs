@@ -12,6 +12,73 @@ import {
   imageSizeFieldVisible,
 } from "../shared/image-size.ts";
 
+test("Image matches Featured Image aspect ratio and cover/contain behavior", () => {
+  for (const fit of ["cover", "contain"]) {
+    const theme = defaultTheme();
+    theme.templates.home.children = [
+      {
+        id: "blk_regular_image",
+        type: "core/image",
+        settings: {
+          source: "url",
+          url: "https://example.com/photo.png",
+          size: "full",
+          aspectRatio: "1/1",
+          objectFit: fit,
+        },
+      },
+    ];
+    const html = renderTheme(validateDocument(theme, true), {
+      kind: "home",
+      settings: {},
+      allContent: [],
+      media: [],
+    }).html;
+    const image = html.match(/<img[^>]*>/)?.[0];
+    assert.match(image, /width:100%/);
+    assert.match(image, /aspect-ratio:1\/1/);
+    assert.ok(image.includes(`object-fit:${fit}`));
+  }
+});
+
+test("custom-sized gallery images honor left, center and right alignment", () => {
+  for (const [align, margins] of [
+    ["left", ["0px", "auto"]],
+    ["center", ["auto", "auto"]],
+    ["right", ["auto", "0px"]],
+  ]) {
+    const theme = defaultTheme();
+    theme.templates.home.children = [
+      {
+        id: "blk_alignment_gallery",
+        type: "core/gallery",
+        settings: {},
+        children: [
+          {
+            id: "blk_alignment_image",
+            type: "core/image",
+            settings: {
+              source: "url",
+              url: "/photo.png",
+              size: "custom",
+              customWidth: 80,
+              align,
+            },
+          },
+        ],
+      },
+    ];
+    const html = renderTheme(validateDocument(theme, true), {
+      kind: "home",
+      settings: {},
+      allContent: [],
+      media: [],
+    }).html;
+    const image = html.match(/<img[^>]*>/)?.[0];
+    assert.ok(image.includes(`margin:0px ${margins[1]} 0px ${margins[0]}`));
+  }
+});
+
 test("image dimension controls appear only for Custom size and dimensions are bounded", () => {
   assert.equal(
     imageSizeFieldVisible("core/image", { size: "full" }, "customWidth"),

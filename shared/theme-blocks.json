@@ -815,6 +815,20 @@
         "options": ["small", "medium", "large", "full", "custom"]
       },
       {
+        "key": "aspectRatio",
+        "label": "Aspect ratio",
+        "type": "select",
+        "default": "original",
+        "options": ["original", "16/9", "4/3", "1/1", "3/4"]
+      },
+      {
+        "key": "objectFit",
+        "label": "Image fit",
+        "type": "select",
+        "default": "cover",
+        "options": ["cover", "contain"]
+      },
+      {
         "key": "customWidth",
         "label": "Width (px)",
         "type": "number",
@@ -856,6 +870,8 @@
       "source",
       "align",
       "size",
+      "aspectRatio",
+      "objectFit",
       "radius"
     ]
   },

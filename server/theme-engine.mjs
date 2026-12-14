@@ -1,5 +1,9 @@
 import { responsiveSourceSet } from "../plugins/media/delivery.mjs";
-import { customImageDimensions } from "../shared/image-size.ts";
+import {
+  customImageDimensions,
+  imageAspectStyle,
+  imageAlignmentStyle,
+} from "../shared/image-size.ts";
 import { renderGallery, GALLERY_CSS } from "./gallery-renderer.mjs";
 import { renderCodeBlock, CODE_BLOCK_CSS } from "./code-renderer.mjs";
 import { codeSettingsError } from "../shared/code-settings.ts";
@@ -2110,13 +2114,9 @@ function dynamic(type, s, ctx, children) {
     );
     let html = image ? mediaHtml(image, ctx) : projectImage(c);
     if (!html) return "";
-    const ratio = ["16/9", "4/3", "1/1", "3/4"].includes(s.aspectRatio)
-      ? s.aspectRatio
-      : "";
-    const fit = s.objectFit === "contain" ? "contain" : "cover";
     html = html.replace(
       /<img\b/,
-      `<img style="width:100%;${ratio ? `aspect-ratio:${ratio};` : ""}object-fit:${fit}"`,
+      `<img style="width:100%;${imageAspectStyle(s)}${imageAlignmentStyle(s)}"`,
     );
     return s.linkToContent && c?.slug
       ? `<a class="theme-featured-image-link" href="${esc(contentPath(c))}">${html}</a>`
@@ -2142,11 +2142,9 @@ function dynamic(type, s, ctx, children) {
           : imageDimensions(m);
     const sizing =
       s.size === "custom"
-        ? `width:${custom.width ? custom.width + "px" : "auto"};height:${custom.height ? custom.height + "px" : "auto"};object-fit:cover;`
-        : size
-          ? "max-width:" + size + "px;"
-          : "";
-    const img = `<img src="${esc(src)}" alt="${esc(s.alt || m?.altText || "")}" loading="lazy" decoding="async"${dimensions}${s.source === "url" ? "" : responsiveAttributes(m, ctx, size)} style="${sizing}border-radius:${num(s.radius, 0, 100)}px">`;
+        ? `width:${custom.width ? custom.width + "px" : "auto"};height:${custom.height ? custom.height + "px" : "auto"};`
+        : `width:100%;height:auto;${size ? "max-width:" + size + "px;" : ""}`;
+    const img = `<img src="${esc(src)}" alt="${esc(s.alt || m?.altText || "")}" loading="lazy" decoding="async"${dimensions}${s.source === "url" ? "" : responsiveAttributes(m, ctx, size)} style="${sizing}${imageAspectStyle(s)}${imageAlignmentStyle(s)}border-radius:${num(s.radius, 0, 100)}px">`;
     const linked =
       /^https:\/\//.test(s.link || "") || /^\/(?!\/)/.test(s.link || "")
         ? `<a href="${esc(s.link)}">${img}</a>`
