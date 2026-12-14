@@ -51,6 +51,7 @@ describe("Project downloads", () => {
     for (const [slug, overrides] of [
       ["release-app", {}],
       ["release-manual", { autoDetect: false }],
+      ["release-new-tab", { newTab: true }],
       [
         "release-universal",
         { macUniversalUrl: "https://example.com/universal.dmg" },
@@ -129,6 +130,26 @@ describe("Project downloads", () => {
       .should("contain", "Universal")
       .and("have.attr", "href", "https://example.com/universal.dmg");
   });
+  it("keeps the new-tab setting after detection and manual version changes", () => {
+    cy.visit("/release-new-tab", {
+      onBeforeLoad: system({ platform: "Win32" }),
+    });
+    cy.get(".cl-release-download")
+      .should("have.attr", "href", settings.windowsUrl)
+      .and("have.attr", "target", "_blank")
+      .and("have.attr", "rel", "noopener noreferrer");
+    cy.get(".cl-release-picker summary").click();
+    cy.get('[data-release-platform="android"]')
+      .should("have.attr", "target", "_blank")
+      .click();
+    cy.get(".cl-release-download")
+      .should("have.attr", "href", settings.androidUrl)
+      .and("have.attr", "target", "_blank");
+    cy.visit("/release-app", { onBeforeLoad: system({ platform: "Win32" }) });
+    cy.get(".cl-release-download")
+      .should("have.attr", "href", settings.windowsUrl)
+      .and("have.attr", "target", "_self");
+  });
   for (const [architecture, url] of [
     ["arm", settings.macAppleSiliconUrl],
     ["x86", settings.macIntelUrl],
@@ -176,6 +197,30 @@ describe("Project downloads", () => {
       .contains("label", "Windows download URL")
       .find("input")
       .type(settings.windowsUrl);
+    cy.get(".theme-inspector")
+      .contains("label", "Open links in new tab")
+      .find("input[type=checkbox]")
+      .check();
+    const background =
+      'cl-color-picker .cl-picker-trigger[aria-label="Button background"]';
+    const popover = "cl-color-picker .cl-picker-popover:popover-open";
+    cy.get(background).click();
+    cy.get(`${popover} input[placeholder="Inherit"]`).clear().type("#123456");
+    cy.get("iframe.theme-live-preview").should(($frames) => {
+      const button = $frames[0].contentDocument.querySelector(
+        ".cl-release-download",
+      );
+      expect(button?.style.backgroundColor).eq("rgb(18, 52, 86)");
+    });
+    cy.get(`${popover} .cl-picker-reset`).click();
+    cy.get("iframe.theme-live-preview").should(($frames) => {
+      const button = $frames[0].contentDocument.querySelector(
+        ".cl-release-download",
+      );
+      expect(button?.style.backgroundColor).eq("rgb(86, 223, 149)");
+    });
+    cy.get(`${popover} input[placeholder="Inherit"]`).clear().type("#123456");
+    cy.get(`${popover} .cl-picker-popover-heading button`).click();
     cy.get("iframe.theme-live-preview").should(($frames) => {
       const release = $frames[0].contentDocument.querySelector(
         ".cl-project-release",
@@ -191,6 +236,33 @@ describe("Project downloads", () => {
       expect(JSON.stringify(body.draft)).contains(
         '"windowsUrl":"https://example.com/app.exe"',
       );
+      expect(JSON.stringify(body.draft)).contains('"newTab":true');
+      expect(JSON.stringify(body.draft)).contains(
+        '"buttonBackground":"#123456"',
+      );
     });
   });
+  for (const kind of ["page", "post"])
+    it(`offers the button background picker in the ${kind} editor`, () => {
+      cy.visit(`/admin/${kind}s/new`);
+      cy.get('[aria-label="Blocks"]').filter(":visible").click();
+      cy.get('[data-library-block="core/project-release"]').click();
+      cy.get('[aria-label="Toggle Inspector"]').then((button) => {
+        if (button.attr("aria-pressed") !== "true") cy.wrap(button).click();
+      });
+      cy.get(
+        'cl-color-picker .cl-picker-trigger[aria-label="Button background"]',
+      ).click();
+      cy.get(
+        'cl-color-picker .cl-picker-popover:popover-open input[placeholder="Inherit"]',
+      )
+        .clear()
+        .type("#123456");
+      cy.get("iframe.content-live-preview").should(($frames) => {
+        expect(
+          $frames[0].contentDocument.querySelector(".cl-release-download")
+            ?.style.backgroundColor,
+        ).eq("rgb(18, 52, 86)");
+      });
+    });
 });

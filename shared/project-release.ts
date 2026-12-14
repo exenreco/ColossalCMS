@@ -37,6 +37,9 @@ export interface ReleaseSystem {
   maxTouchPoints?: number;
   architecture?: string;
 }
+const validColor = (value: unknown): value is string =>
+  typeof value === "string" &&
+  /^#(?:[\da-f]{3}|[\da-f]{6}|[\da-f]{8})$/i.test(value);
 
 export function releaseHref(value: unknown): string {
   if (typeof value !== "string") return "";
@@ -81,6 +84,10 @@ export function releaseSettingsError(
     typeof settings.autoDetect !== "boolean"
   )
     return "Automatic system detection must be on or off.";
+  if (settings.newTab !== undefined && typeof settings.newTab !== "boolean")
+    return "Open links in new tab must be on or off.";
+  if (settings.buttonBackground && !validColor(settings.buttonBackground))
+    return "Choose a valid button background color.";
   return "";
 }
 /** UA strings identify the OS, never reliably the physical Mac processor. */
@@ -134,12 +141,17 @@ export function renderProjectRelease(
     context.adsPreview
   );
   const label = String(settings.buttonLabel || "Download").slice(0, 160);
+  const background = validColor(settings.buttonBackground)
+    ? settings.buttonBackground
+    : "#56df95";
+  const buttonStyle = `background-color:${background};border-color:${background};${validColor(settings.color) ? `color:${settings.color};` : ""}`;
+  const linkAttributes = `target="${settings.newTab === true ? "_blank" : "_self"}" rel="noopener noreferrer"`;
   const icon = (name: string) => renderIcon({ iconName: name, iconSize: 20 });
   return `<div class="cl-project-release" data-release-auto="${settings.autoDetect !== false}" data-release-preview="${preview}" data-release-label="${escape(label)}">
     ${settings.appName ? `<strong class="cl-release-name">${escape(settings.appName)}</strong>` : ""}
     ${settings.releaseVersion ? `<span class="cl-release-version">Version ${escape(settings.releaseVersion)}</span>` : ""}
-    <div class="cl-release-actions"><a class="cl-release-download" role="button" aria-disabled="true">${icon("download")}<span>${escape(label)} · Choose a version</span></a>
-    ${options.length ? `<details class="cl-release-picker"><summary>Choose version ${icon("chevron-down")}</summary><div class="cl-release-versions">${options.map((option) => `<a href="${preview ? "#" : escape(option.href)}" data-release-href="${escape(option.href)}" data-release-platform="${option.id}">${icon(option.icon)}<span>${option.label}</span></a>`).join("")}</div></details>` : ""}</div>
+    <div class="cl-release-actions"><a class="cl-release-download" role="button" aria-disabled="true" style="${buttonStyle}" ${linkAttributes}>${icon("download")}<span>${escape(label)} · Choose a version</span></a>
+    ${options.length ? `<details class="cl-release-picker"><summary>Choose version ${icon("chevron-down")}</summary><div class="cl-release-versions">${options.map((option) => `<a href="${preview ? "#" : escape(option.href)}" ${linkAttributes} data-release-href="${escape(option.href)}" data-release-platform="${option.id}">${icon(option.icon)}<span>${option.label}</span></a>`).join("")}</div></details>` : ""}</div>
     <span class="cl-release-status" role="status" aria-live="polite">${options.length ? "Choose a version for your system." : preview ? "Add platform download links in the Inspector." : "Downloads are not available yet."}</span>
   </div>`;
 }

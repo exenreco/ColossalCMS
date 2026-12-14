@@ -34,6 +34,14 @@ import { PickerChange } from "./picker-base";
   template: `
     <div class="cl-appearance-panel" aria-label="Appearance pickers">
       <h3>Appearance</h3>
+      @if (blockType === "core/project-release") {
+        <cl-color-picker
+          label="Button background"
+          [value]="settings['buttonBackground'] || ''"
+          [palette]="palette"
+          (valueChange)="emit('buttonBackground', $event)"
+        />
+      }
       @if (textBlock) {
         <cl-typography-picker
           [settings]="settings"
@@ -155,6 +163,7 @@ export class AppearancePickerPanelComponent {
 
 /** Keys edited by the shared pickers, hidden from generated plain Inspector fields. */
 export const PICKER_FIELD_KEYS = new Set([
+  "buttonBackground",
   "color",
   "background",
   "borderColor",

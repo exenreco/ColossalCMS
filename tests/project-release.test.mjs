@@ -14,6 +14,64 @@ import {
 } from "../server/theme-engine.mjs";
 import { validateDetails } from "../server/v2-utils.mjs";
 
+test("download button background survives sanitizing and rejects injected CSS", () => {
+  const theme = defaultTheme();
+  theme.templates.home.children = [
+    {
+      id: "blk_release_color",
+      type: "core/project-release",
+      settings: {
+        windowsUrl: "/app.exe",
+        buttonBackground: "#123456",
+        color: "#ffffff",
+      },
+    },
+  ];
+  const html = renderTheme(validateDocument(theme, true), {
+    kind: "home",
+    settings: {},
+    allContent: [],
+    media: [],
+  }).html;
+  const anchor = html.match(/<a[^>]*class="cl-release-download"[^>]*>/)?.[0];
+  assert.match(anchor, /background-color:#123456/);
+  assert.match(anchor, /border-color:#123456/);
+  assert.match(anchor, /color:#ffffff/);
+  assert.ok(
+    releaseSettingsError({
+      buttonBackground: "red;background-image:url(evil)",
+    }),
+  );
+  assert.equal(releaseSettingsError({ buttonBackground: "" }), "");
+});
+
+test("project download links honor the new-tab preference with safe relationships", () => {
+  for (const newTab of [true, false, undefined]) {
+    const theme = defaultTheme();
+    theme.templates.home.children = [
+      {
+        id: "blk_release_tab",
+        type: "core/project-release",
+        settings: { windowsUrl: "/app.exe", newTab },
+      },
+    ];
+    const html = renderTheme(validateDocument(theme, true), {
+      kind: "home",
+      settings: {},
+      allContent: [],
+      media: [],
+    }).html;
+    for (const anchor of html.match(/<a\b[^>]*>/g) || []) {
+      assert.ok(
+        anchor.includes(`target="${newTab ? "_blank" : "_self"}"`),
+        anchor,
+      );
+      assert.match(anchor, /rel="noopener noreferrer"/);
+    }
+  }
+  assert.ok(releaseSettingsError({ newTab: "yes" }));
+});
+
 test("release detection distinguishes mobile, desktop and ambiguous Macs", () => {
   for (const [info, expected] of [
     [{ userAgent: "Mozilla Android 14 Linux" }, "android"],

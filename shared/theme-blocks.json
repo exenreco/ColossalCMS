@@ -26,10 +26,22 @@
         "default": "Download"
       },
       {
+        "key": "buttonBackground",
+        "label": "Button background",
+        "type": "color",
+        "default": ""
+      },
+      {
         "key": "autoDetect",
         "label": "Detect visitor's system",
         "type": "checkbox",
         "default": true
+      },
+      {
+        "key": "newTab",
+        "label": "Open links in new tab",
+        "type": "checkbox",
+        "default": false
       },
       {
         "key": "androidUrl",
