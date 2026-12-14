@@ -1,5 +1,110 @@
 [
   {
+    "type": "core/code",
+    "label": "Code",
+    "category": "Content",
+    "description": "Syntax-highlighted code with a Copy button",
+    "icon": "fas fa-code-snippet",
+    "container": false,
+    "fields": [
+      {
+        "key": "language",
+        "label": "Language",
+        "type": "select",
+        "default": "javascript",
+        "options": [
+          "plaintext",
+          "javascript",
+          "typescript",
+          "html",
+          "css",
+          "json",
+          "python",
+          "bash",
+          "sql",
+          "yaml",
+          "markdown",
+          "java",
+          "csharp",
+          "php",
+          "go",
+          "rust"
+        ]
+      },
+      {
+        "key": "filename",
+        "label": "File label",
+        "type": "text",
+        "default": ""
+      },
+      {
+        "key": "code",
+        "label": "Source code",
+        "type": "textarea",
+        "default": "const message = \"Hello, world!\";\nconsole.log(message);"
+      },
+      {
+        "key": "showCopy",
+        "label": "Show Copy button",
+        "type": "checkbox",
+        "default": true
+      },
+      {
+        "key": "wrapCode",
+        "label": "Wrap long lines",
+        "type": "checkbox",
+        "default": false
+      }
+    ],
+    "toolbar": ["language", "showCopy", "wrapCode"]
+  },
+  {
+    "type": "core/gallery",
+    "label": "Gallery",
+    "category": "Content",
+    "description": "Image blocks arranged in a grid with an enlarged image viewer",
+    "icon": "fas fa-gallery",
+    "container": true,
+    "fields": [
+      {
+        "key": "columns",
+        "label": "Columns",
+        "type": "number",
+        "default": 3,
+        "min": 1,
+        "max": 6
+      },
+      {
+        "key": "galleryGap",
+        "label": "Image spacing (px)",
+        "type": "number",
+        "default": 16,
+        "min": 0,
+        "max": 64
+      },
+      {
+        "key": "thumbnailRatio",
+        "label": "Thumbnail shape",
+        "type": "select",
+        "default": "original",
+        "options": ["original", "square", "landscape", "wide"]
+      },
+      {
+        "key": "showCaptions",
+        "label": "Show thumbnail captions",
+        "type": "checkbox",
+        "default": true
+      },
+      {
+        "key": "lightbox",
+        "label": "Enlarge images on click",
+        "type": "checkbox",
+        "default": true
+      }
+    ],
+    "toolbar": ["columns", "lightbox"]
+  },
+  {
     "type": "core/project-release",
     "label": "Project Download",
     "category": "Content",
@@ -707,7 +812,27 @@
         "label": "Size",
         "type": "select",
         "default": "full",
-        "options": ["small", "medium", "large", "full"]
+        "options": ["small", "medium", "large", "full", "custom"]
+      },
+      {
+        "key": "customWidth",
+        "label": "Width (px)",
+        "type": "number",
+        "default": 0,
+        "min": 0,
+        "max": 4096,
+        "step": 1,
+        "help": "0 keeps the width automatic."
+      },
+      {
+        "key": "customHeight",
+        "label": "Height (px)",
+        "type": "number",
+        "default": 0,
+        "min": 0,
+        "max": 4096,
+        "step": 1,
+        "help": "0 keeps the height automatic."
       },
       {
         "key": "link",

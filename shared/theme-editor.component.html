@@ -127,6 +127,7 @@
                 [class.block-setting-checkbox]="f.type === 'checkbox'"
                 [class.block-setting-source]="
                   f.type === 'protected-file' ||
+                  (node.type === 'core/code' && f.key === 'code') ||
                   ((node.type === 'core/rich-text' ||
                     node.type === 'core/html') &&
                     f.key === 'html')

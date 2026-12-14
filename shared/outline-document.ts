@@ -157,6 +157,7 @@ function safeSettings(
   visit(value);
 }
 function accepts(parent: BlockNode, child: BlockNode) {
+  if (parent.type === "core/gallery") return child.type === "core/image";
   if (!tablePlacement(parent.type, child.type)) return false;
   if (["core/menu", "core/menu-item"].includes(parent.type))
     return [

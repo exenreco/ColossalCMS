@@ -32,6 +32,8 @@ test("legacy icon migration preserves core, copied themes, drafts and history an
           "core/button",
           "core/protected-file",
           "core/project-release",
+          "core/gallery",
+          "core/code",
           "core/table",
           "core/table-header",
           "core/table-body",

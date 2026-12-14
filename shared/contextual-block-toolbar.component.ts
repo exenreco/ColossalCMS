@@ -250,6 +250,15 @@ import { EditorIconComponent } from "./editor-icon.component";
               Remove column
             </button>
           }
+          @if (node.type === "core/gallery") {
+            <button
+              type="button"
+              class="button small"
+              (click)="state.insert('core/image', node.id)"
+            >
+              Add image
+            </button>
+          }
         </div>
         <button
           class="toolbar-icon tool-next"

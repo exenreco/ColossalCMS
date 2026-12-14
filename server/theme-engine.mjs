@@ -1,4 +1,8 @@
 import { responsiveSourceSet } from "../plugins/media/delivery.mjs";
+import { customImageDimensions } from "../shared/image-size.ts";
+import { renderGallery, GALLERY_CSS } from "./gallery-renderer.mjs";
+import { renderCodeBlock, CODE_BLOCK_CSS } from "./code-renderer.mjs";
+import { codeSettingsError } from "../shared/code-settings.ts";
 import {
   renderProjectRelease,
   releaseSettingsError,
@@ -297,6 +301,12 @@ export function sanitizeTemplate(
         "data-release-label",
         "data-release-href",
         "data-release-platform",
+        "data-gallery-columns",
+        "data-gallery-lightbox",
+        "data-gallery-captions",
+        "data-gallery-preview",
+        "data-code-wrap",
+        "data-code-copy",
         "aria-disabled",
         "aria-current",
         "aria-live",
@@ -1035,6 +1045,15 @@ export function validateDocument(input, core = false) {
           ? sanitizeParagraph(node.settings.html)
           : sanitizeTemplate(node.settings.html);
     const navigationError = navigationSettingsError(node.type, node.settings);
+    if (node.type === "core/code") {
+      const error = codeSettingsError(node.settings);
+      if (error) fail(error);
+    }
+    if (
+      node.type === "core/gallery" &&
+      node.children?.some((child) => child.type !== "core/image")
+    )
+      fail("Gallery blocks may contain Image blocks only.");
     if (navigationError) fail(navigationError);
     if (node.type === "core/project-release") {
       const error = releaseSettingsError(node.settings);
@@ -1142,6 +1161,7 @@ export function validateDocument(input, core = false) {
           "core/group",
           "core/row",
           "core/slider",
+          "core/gallery",
           "core/slide",
           "core/overlay",
           "core/gltf",
@@ -1593,7 +1613,15 @@ export function compileBlock(
   else if (type === "core/rich-text" || type === "core/html")
     html = sanitizeTemplate(s.html || "");
   else if (type === "core/button") html = renderButton(s);
-  else if (["core/menu", "core/menu-item", "core/custom-link"].includes(type))
+  else if (type === "core/code") html = renderCodeBlock(s);
+  else if (
+    [
+      "core/gallery",
+      "core/menu",
+      "core/menu-item",
+      "core/custom-link",
+    ].includes(type)
+  )
     html = token(type, { ...s, childMarkup: children });
   else if (type === "core/icon") html = renderIcon(s);
   else if (type === "core/gltf") html = token(type, s) + children;
@@ -1863,6 +1891,8 @@ function imageDimensions(media) {
     : "";
 }
 function dynamic(type, s, ctx, children) {
+  if (type === "core/gallery")
+    return renderGallery(s, renderDynamicMarkup(s.childMarkup || "", ctx), ctx);
   if (type === "core/project-release") return renderProjectRelease(s, ctx);
   if (type === "core/protected-file") return renderProtectedFile(s, ctx, esc);
   const extension = pluginBlocks.renderBlock(type, s, ctx, { esc });
@@ -2101,8 +2131,22 @@ function dynamic(type, s, ctx, children) {
           : ""
         : m?.url;
     if (!src) return "";
-    const size = { small: 320, medium: 640, large: 960 }[s.size] || 0;
-    const img = `<img src="${esc(src)}" alt="${esc(s.alt || m?.altText || "")}" loading="lazy" decoding="async"${s.source === "url" ? "" : imageDimensions(m) + responsiveAttributes(m, ctx, size)} style="${size ? "max-width:" + size + "px;" : ""}border-radius:${num(s.radius, 0, 100)}px">`;
+    const custom = customImageDimensions(s);
+    const size =
+      custom.width || { small: 320, medium: 640, large: 960 }[s.size] || 0;
+    const dimensions =
+      custom.width && custom.height
+        ? ` width="${custom.width}" height="${custom.height}"`
+        : s.source === "url"
+          ? ""
+          : imageDimensions(m);
+    const sizing =
+      s.size === "custom"
+        ? `width:${custom.width ? custom.width + "px" : "auto"};height:${custom.height ? custom.height + "px" : "auto"};object-fit:cover;`
+        : size
+          ? "max-width:" + size + "px;"
+          : "";
+    const img = `<img src="${esc(src)}" alt="${esc(s.alt || m?.altText || "")}" loading="lazy" decoding="async"${dimensions}${s.source === "url" ? "" : responsiveAttributes(m, ctx, size)} style="${sizing}border-radius:${num(s.radius, 0, 100)}px">`;
     const linked =
       /^https:\/\//.test(s.link || "") || /^\/(?!\/)/.test(s.link || "")
         ? `<a href="${esc(s.link)}">${img}</a>`
@@ -2402,6 +2446,8 @@ export const BASE_THEME_CSS =
   SIDEBAR_BLOCK_CSS +
   PROTECTED_FILE_CSS +
   PROJECT_RELEASE_CSS +
+  GALLERY_CSS +
+  CODE_BLOCK_CSS +
   pluginBlocks.styles +
   ".theme-root{min-height:100vh}.theme-root *{box-sizing:border-box}.theme-root img,.theme-root video{max-width:100%;height:auto}.theme-root audio{width:100%}.theme-root figure{margin:20px 0}.theme-root figcaption{font-size:13px;color:#74846a}.theme-menu{display:flex;gap:24px;flex-wrap:wrap}.theme-post-grid article{background:#ffffff;padding:24px;border:1px solid #e0e6da;border-radius:12px}.theme-post-grid a{text-decoration:none}.theme-post-grid h2{line-height:1.4}.theme-root pre{white-space:pre-wrap;background:#eaf0e1;padding:20px}.theme-root input,.theme-root button{font:inherit;padding:10px;border:1px solid #becdb4;border-radius:6px}.theme-pagination{display:flex;gap:24px;justify-content:center;padding:24px}@media(min-width:1025px){.theme-hide-desktop{display:none!important}}@media(min-width:641px) and (max-width:1024px){.theme-hide-tablet{display:none!important}.theme-post-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}@media(max-width:640px){.theme-hide-mobile{display:none!important}.theme-columns,.theme-post-grid{grid-template-columns:1fr!important}}";
 export const PICKER_THEME_CSS =

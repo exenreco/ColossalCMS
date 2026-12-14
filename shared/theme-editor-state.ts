@@ -576,6 +576,7 @@ export class ThemeEditorState {
     return wrapper;
   }
   private accepts(parentType: string, childType: string) {
+    if (parentType === "core/gallery") return childType === "core/image";
     if (!tablePlacement(parentType, childType)) return false;
     if (["core/menu", "core/menu-item"].includes(parentType))
       return [

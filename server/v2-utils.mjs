@@ -7,6 +7,7 @@ import {
 import { MAX_BLOCK_DEPTH, MAX_CONTENT_BLOCKS } from "../shared/block-limits.ts";
 import { navigationSettingsError } from "../shared/navigation-blocks.ts";
 import { releaseSettingsError } from "../shared/project-release.ts";
+import { codeSettingsError } from "../shared/code-settings.ts";
 import { validateSeo } from "./seo.mjs";
 import { normalizeFormattedHtmlBlocks } from "../shared/formatted-html.ts";
 import { themeMediaIds, sanitizeParagraph } from "./theme-engine.mjs";
@@ -485,6 +486,8 @@ export async function validateDetails(db, details = {}) {
         fail("A Slide must be inside a Slider.");
       if (parent === "core/slider" && block.type !== "core/slide")
         fail("Sliders may contain Slide blocks only.");
+      if (parent === "core/gallery" && block.type !== "core/image")
+        fail("Gallery blocks may contain Image blocks only.");
       if (
         block.type === "core/overlay" &&
         !["core/slide", "core/gltf"].includes(parent)
@@ -532,6 +535,10 @@ export async function validateDetails(db, details = {}) {
         fail("Invalid block settings.");
       const settings = JSON.parse(JSON.stringify(block.settings));
       const navigationError = navigationSettingsError(block.type, settings);
+      if (block.type === "core/code") {
+        const error = codeSettingsError(settings);
+        if (error) fail(error);
+      }
       if (navigationError) fail(navigationError);
       if (block.type === "core/project-release") {
         const error = releaseSettingsError(settings);

@@ -34,6 +34,7 @@ import { ThemeOutlineApi } from "./theme-outline-api";
 import { hydrateSliders } from "./swiper-host";
 import { hydrateModels } from "./gltf-host";
 import { modelFieldVisible } from "./model-field-visibility";
+import { imageSizeFieldVisible } from "./image-size";
 import { themeBodyAttributes } from "./theme-body";
 import { syncEditorCanvasAppearance } from "./editor-canvas-appearance";
 import { EditorCanvasUpdates } from "./editor-canvas-updates";
@@ -195,6 +196,8 @@ import { SeoPanelComponent } from "./seo-panel.component";
                     [class.block-setting-checkbox]="field.type === 'checkbox'"
                     [class.block-setting-source]="
                       field.type === 'protected-file' ||
+                      (themeState.node.type === 'core/code' &&
+                        field.key === 'code') ||
                       ((themeState.node.type === 'core/rich-text' ||
                         themeState.node.type === 'core/html') &&
                         field.key === 'html')
@@ -1027,6 +1030,11 @@ export class ContentEditorModalComponent implements AfterViewInit, OnDestroy {
       )?.fields || []
     ).filter(
       (field) =>
+        imageSizeFieldVisible(
+          this.themeState.node?.type,
+          this.themeState.node?.settings || {},
+          field.key,
+        ) &&
         modelFieldVisible(
           this.themeState.node?.type,
           this.themeState.node?.settings || {},
